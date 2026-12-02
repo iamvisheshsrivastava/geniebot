@@ -20,6 +20,7 @@ from telegram.ext import (
 from rag import RAGSystem, OllamaLLM, OpenRouterLLM, RAGQA
 from vision import ImageProcessor
 from utils import UserMemory, RateLimiter, setup_logger
+from utils.config import env_int
 from bot import (
     start,
     help_command,
@@ -59,6 +60,11 @@ OPENROUTER_VISION_MODEL = os.getenv("OPENROUTER_VISION_MODEL", "z-ai/glm-4.6v")
 STATUS_HOST = os.getenv("STATUS_HOST", "0.0.0.0")
 STATUS_PORT = int(os.getenv("PORT", os.getenv("STATUS_PORT", "8080")))
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+
+# Retrieval settings: how many chunks each answer is built from, and how many
+# characters each document chunk holds.
+RAG_TOP_K = env_int("RAG_TOP_K", 2)
+RAG_CHUNK_SIZE = env_int("RAG_CHUNK_SIZE", 200)
 DATA_DIR = Path("data")
 
 # Validate configuration
@@ -227,7 +233,7 @@ def initialize_systems() -> dict:
     logger.info("Initializing RAG system...")
     rag_system = RAGSystem(
         model_name="sentence-transformers/all-MiniLM-L6-v2",
-        chunk_size=200,
+        chunk_size=RAG_CHUNK_SIZE,
         chunk_overlap=50
     )
     
@@ -295,7 +301,7 @@ def initialize_systems() -> dict:
 
     # Initialize QA System
     logger.info("Initializing QA system...")
-    qa_system = RAGQA(rag_system, llm, use_cache=True)
+    qa_system = RAGQA(rag_system, llm, use_cache=True, top_k=RAG_TOP_K)
 
     # Initialize Vision System
     logger.info("Initializing vision system...")
