@@ -28,8 +28,8 @@ GenieBot is a Telegram bot that answers questions against a small local document
 
 ## Current Runtime Settings
 
-- retrieval top_k: 2
-- chunk_size: 200
+- retrieval top_k: 2 (`RAG_TOP_K`)
+- chunk_size: 200 (`RAG_CHUNK_SIZE`)
 - max_tokens: 800 for `/ask` and `/summarize`, 400 for image captioning (higher than you'd expect for a 2-4 sentence answer, because GLM-4.6 is a reasoning model and spends part of that budget on hidden reasoning before it writes the visible response — too low and you get an empty reply)
 - user history: last 3 interactions per user
 
@@ -92,6 +92,8 @@ PORT=8080
 A word of caution on `OPENROUTER_MODEL`/`OPENROUTER_VISION_MODEL`: these are free-tier model IDs, and OpenRouter does retire them from time to time (that's what happened to the model this bot originally shipped with - see closed issue [#8](https://github.com/iamvisheshsrivastava/geniebot/issues/8)). If `/ask` or `/summarize` start failing in production, check https://openrouter.ai/models?max_price=0 for what's still free before assuming it's a code problem.
 
 To use a local Ollama server instead, set `LLM_PROVIDER=ollama` and configure `OLLAMA_BASE_URL` / `OLLAMA_MODEL` (see `.env.example`); note the vision pipeline always calls OpenRouter regardless of `LLM_PROVIDER`.
+
+Retrieval can be tuned the same way: `RAG_TOP_K` sets how many chunks each answer is built from (default 2) and `RAG_CHUNK_SIZE` sets how many characters each document chunk holds (default 200). A value that is not a positive whole number is ignored with a warning in the log.
 
 ### 4) Optional: prebuild the embedding DB
 
