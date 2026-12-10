@@ -208,3 +208,7 @@ flowchart TD
 - Repeated questions are served from the in-memory query cache, so they come back instantly, but the cache doesn't persist across restarts.
 - Rate limiting and user memory are single-process, in-memory structures (see `utils/cache.py` and `utils/memory.py`). That's fine for the one Render instance this actually runs on, but it wouldn't hold up if this were ever scaled to multiple workers.
 - `/health` only checks that the process is alive, not that OpenRouter is actually reachable or that the configured model still exists - that gap is what let issue [#8](https://github.com/iamvisheshsrivastava/geniebot/issues/8) go unnoticed for a while.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup steps, and check issues labeled [`good first issue`](https://github.com/iamvisheshsrivastava/geniebot/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) if you want a place to start.
