@@ -67,3 +67,22 @@ def test_cache_still_works_without_conversation_context():
 
     assert result["cached"] is True
     assert llm.generate.call_count == 1
+
+
+def test_retrieval_uses_configured_top_k():
+    rag_system = MagicMock()
+    rag_system.has_documents.return_value = True
+    rag_system.retrieve_chunks.return_value = [("some chunk text", "doc.txt")]
+    llm = MagicMock()
+    llm.generate.return_value = "The answer."
+
+    qa = RAGQA(rag_system, llm, use_cache=False, top_k=5)
+    qa.answer_question("What is the refund policy?")
+
+    assert rag_system.retrieve_chunks.call_args.kwargs["top_k"] == 5
+
+
+def test_top_k_defaults_to_two():
+    qa, _ = _make_qa()
+    qa.answer_question("What is the refund policy?")
+    assert qa.rag.retrieve_chunks.call_args.kwargs["top_k"] == 2

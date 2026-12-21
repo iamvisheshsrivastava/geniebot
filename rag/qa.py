@@ -19,7 +19,8 @@ class RAGQA:
         self,
         rag_system: RAGSystem,
         llm: OllamaLLM,
-        use_cache: bool = True
+        use_cache: bool = True,
+        top_k: int = 2
     ):
         """
         Initialize RAG QA system
@@ -28,9 +29,11 @@ class RAGQA:
             rag_system: RAG retrieval system
             llm: LLM for generation
             use_cache: Cache query responses
+            top_k: Number of chunks retrieved for each question
         """
         self.rag = rag_system
         self.llm = llm
+        self.top_k = top_k
         self.query_cache = QueryCache() if use_cache else None
         
         logger.info("RAG QA system initialized")
@@ -108,10 +111,10 @@ class RAGQA:
         
         # Retrieve relevant chunks once (avoid duplicate query embedding + scoring)
         retrieval_start = time.time()
-        retrieved = self.rag.retrieve_chunks(question, top_k=2)
+        retrieved = self.rag.retrieve_chunks(question, top_k=self.top_k)
         context, source_chunks = self._build_context_from_chunks(retrieved)
         retrieval_time = time.time() - retrieval_start
-        logger.info(f"Retrieval time: {retrieval_time:.2f}s | top_k=2")
+        logger.info(f"Retrieval time: {retrieval_time:.2f}s | top_k={self.top_k}")
         
         # Build a strict prompt to avoid meta responses like
         # "based on the given context" in final user-facing output.
